@@ -1,26 +1,35 @@
 import tkinter as tk
 from tkinter import font
-import re
+import math
 
 class Calculator:
     def __init__(self):
         self.root = tk.Tk()
         self.root.title("Calculator")
-        self.root.geometry("420x680")
+        self.root.geometry("375x667")  # iPhone-like dimensions
         self.root.resizable(False, False)
         self.root.configure(bg="#000000")
 
-        # Colors
+        # Set window icon
+        try:
+            self.root.iconbitmap('calculator_icon.ico')
+        except:
+            pass
+
+        # Apple Calculator Colors
         self.BLACK = "#000000"
-        self.DARK = "#2C2C2E"
-        self.LIGHT = "#A5A5A5"
+        self.DARK_GRAY = "#333333"
+        self.LIGHT_GRAY = "#A5A5A5"
         self.ORANGE = "#FF9F0A"
+        self.ORANGE_DARK = "#CC7F08"
+        self.WHITE = "#FFFFFF"
 
         # State variables
-        self.new_number = True
-        self.result = 0
-        self.operator = ""
-        self.current_display = "0"
+        self.current_number = "0"
+        self.stored_number = 0
+        self.current_operator = ""
+        self.should_reset_display = False
+        self.has_decimal = False
 
         # Build UI
         self.setup_fonts()
@@ -31,291 +40,293 @@ class Calculator:
         self.root.mainloop()
 
     def setup_fonts(self):
-        self.display_font = font.Font(family="Helvetica", size=56, weight="bold")
-        self.expr_font = font.Font(family="Helvetica", size=20)
-        self.button_font = font.Font(family="Helvetica", size=22, weight="bold")
+        # Use system fonts
+        self.display_font = font.Font(family="Helvetica", size=80, weight="normal")
+        self.button_font = font.Font(family="Helvetica", size=32, weight="normal")
+        self.button_font_large = font.Font(family="Helvetica", size=36, weight="normal")
 
     def build_display(self):
-        # Main container for display
-        top_frame = tk.Frame(self.root, bg=self.BLACK, height=200)
-        top_frame.pack(fill=tk.BOTH, expand=False)
-        top_frame.pack_propagate(False)
+        # Main display area
+        display_frame = tk.Frame(self.root, bg=self.BLACK, height=200)
+        display_frame.pack(fill=tk.BOTH, expand=True)
+        display_frame.pack_propagate(False)
 
-        # Expression display (smaller text, top)
-        self.expression_var = tk.StringVar()
-        expression_label = tk.Label(
-            top_frame,
-            textvariable=self.expression_var,
-            font=self.expr_font,
-            fg="#808080",
-            bg=self.BLACK,
-            anchor="e",
-            pady=20
-        )
-        expression_label.pack(fill=tk.BOTH, expand=True, padx=20)
-
-        # Main display
+        # Display label
         self.display_var = tk.StringVar(value="0")
         display_label = tk.Label(
-            top_frame,
+            display_frame,
             textvariable=self.display_var,
             font=self.display_font,
-            fg="white",
+            fg=self.WHITE,
             bg=self.BLACK,
             anchor="e",
-            padx=20
+            padx=30,
+            pady=50
         )
-        display_label.pack(fill=tk.BOTH, expand=True, padx=20)
+        display_label.pack(fill=tk.BOTH, expand=True)
 
-    def create_button(self, text, frame, row, col, colspan=1, is_zero=False):
+    def create_button(self, parent, text, row, col, col_span=1, is_number=False, is_zero=False):
         # Determine button color
-        if text in "0123456789.":
-            bg_color = self.DARK
-            fg_color = "white"
-        elif text in "÷×-+=":
+        if is_number:
+            bg_color = self.DARK_GRAY
+            fg_color = self.WHITE
+        elif text in ["÷", "×", "-", "+", "="]:
             bg_color = self.ORANGE
-            fg_color = "white"
+            fg_color = self.WHITE
         else:
-            bg_color = self.LIGHT
-            fg_color = "black"
+            bg_color = self.LIGHT_GRAY
+            fg_color = self.BLACK
 
-        # Calculate button width based on colspan
-        width = 1 if not is_zero else 2
-
-        # Create button with rounded corners using a canvas
+        # Create button frame
         btn_frame = tk.Frame(
-            frame,
+            parent,
             bg=self.BLACK,
-            width=80*width + (8*(width-1)),
-            height=80
+            height=90,
+            width=90 if not is_zero else 190  # Zero button is wider
         )
-        btn_frame.grid(row=row, column=col, columnspan=colspan, padx=4, pady=4, sticky="nsew")
         btn_frame.grid_propagate(False)
 
-        canvas = RoundedCanvas(
+        # Special grid placement for zero button
+        if is_zero:
+            btn_frame.grid(row=row, column=col, columnspan=2, padx=2, pady=2, sticky="nsew")
+        else:
+            btn_frame.grid(row=row, column=col, columnspan=col_span, padx=2, pady=2, sticky="nsew")
+
+        # Create circular button effect
+        button = tk.Label(
             btn_frame,
-            width=80*width + (8*(width-1)),
-            height=80,
-            bg=self.BLACK,
-            highlightthickness=0
-        )
-        canvas.pack(fill=tk.BOTH, expand=True)
-
-        # Create rounded rectangle
-        rect_id = canvas.create_rounded_rect(
-            0, 0,
-            80*width + (8*(width-1)), 80,
-            radius=50,
-            fill=bg_color,
-            outline=bg_color
-        )
-
-        # Add text
-        text_id = canvas.create_text(
-            (80*width + (8*(width-1))) // 2,
-            40,
             text=text,
-            font=self.button_font,
-            fill=fg_color
+            font=self.button_font_large if is_zero else self.button_font,
+            fg=fg_color,
+            bg=bg_color,
+            relief="flat",
+            cursor="hand2"
         )
+        button.place(relx=0.5, rely=0.5, anchor="center", width=80 if not is_zero else 180, height=80)
 
-        # Bind events for press animation
-        def on_press(event):
-            canvas.itemconfig(rect_id, fill=self.darken_color(bg_color))
+        # Bind events
+        def on_enter(e):
+            if bg_color == self.ORANGE:
+                button.config(bg=self.ORANGE_DARK)
+            else:
+                # Lighten the color
+                r = int(bg_color[1:3], 16)
+                g = int(bg_color[3:5], 16)
+                b = int(bg_color[5:7], 16)
+                r = min(255, r + 20)
+                g = min(255, g + 20)
+                b = min(255, b + 20)
+                button.config(bg=f"#{r:02x}{g:02x}{b:02x}")
 
-        def on_release(event):
-            canvas.itemconfig(rect_id, fill=bg_color)
-            self.press(text)
+        def on_leave(e):
+            button.config(bg=bg_color)
 
-        canvas.bind("<Button-1>", on_press)
-        canvas.bind("<ButtonRelease-1>", on_release)
+        def on_click(e):
+            self.button_press(text)
 
-        # Make the canvas respond to mouse events
-        canvas.bindtags((canvas, self.root, "all"))
+        button.bind("<Enter>", on_enter)
+        button.bind("<Leave>", on_leave)
+        button.bind("<Button-1>", on_click)
 
-        return btn_frame
-
-    def darken_color(self, color_hex):
-        # Convert hex to RGB, darken, and convert back
-        r = int(color_hex[1:3], 16)
-        g = int(color_hex[3:5], 16)
-        b = int(color_hex[5:7], 16)
-
-        r = max(0, r - 30)
-        g = max(0, g - 30)
-        b = max(0, b - 30)
-
-        return f"#{r:02x}{g:02x}{b:02x}"
+        return button
 
     def build_keypad(self):
         # Keypad frame
-        keypad_frame = tk.Frame(self.root, bg=self.BLACK, height=480)
+        keypad_frame = tk.Frame(self.root, bg=self.BLACK)
         keypad_frame.pack(fill=tk.BOTH, expand=True, padx=10, pady=(0, 20))
 
-        # Configure grid
+        # Configure grid for 5x4 layout
         for i in range(5):
-            keypad_frame.grid_rowconfigure(i, weight=1, uniform="row")
+            keypad_frame.grid_rowconfigure(i, weight=1)
         for i in range(4):
-            keypad_frame.grid_columnconfigure(i, weight=1, uniform="col")
+            keypad_frame.grid_columnconfigure(i, weight=1)
 
-        # Button layout with backspace
+        # Updated button layout with Backspace instead of +/-
         buttons = [
-            ["AC", "⌫", "%", "÷"],
-            ["7", "8", "9", "×"],
-            ["4", "5", "6", "-"],
-            ["1", "2", "3", "+"],
-            ["0", ".", "="]
+            # Row 1: AC, ⌫, %, ÷
+            {"text": "AC", "row": 0, "col": 0, "is_number": False},
+            {"text": "⌫", "row": 0, "col": 1, "is_number": False},
+            {"text": "%", "row": 0, "col": 2, "is_number": False},
+            {"text": "÷", "row": 0, "col": 3, "is_number": False},
+
+            # Row 2: 7, 8, 9, ×
+            {"text": "7", "row": 1, "col": 0, "is_number": True},
+            {"text": "8", "row": 1, "col": 1, "is_number": True},
+            {"text": "9", "row": 1, "col": 2, "is_number": True},
+            {"text": "×", "row": 1, "col": 3, "is_number": False},
+
+            # Row 3: 4, 5, 6, -
+            {"text": "4", "row": 2, "col": 0, "is_number": True},
+            {"text": "5", "row": 2, "col": 1, "is_number": True},
+            {"text": "6", "row": 2, "col": 2, "is_number": True},
+            {"text": "-", "row": 2, "col": 3, "is_number": False},
+
+            # Row 4: 1, 2, 3, +
+            {"text": "1", "row": 3, "col": 0, "is_number": True},
+            {"text": "2", "row": 3, "col": 1, "is_number": True},
+            {"text": "3", "row": 3, "col": 2, "is_number": True},
+            {"text": "+", "row": 3, "col": 3, "is_number": False},
+
+            # Row 5: 0, ., =
+            {"text": "0", "row": 4, "col": 0, "is_number": True, "is_zero": True, "col_span": 2},
+            {"text": ".", "row": 4, "col": 2, "is_number": True},
+            {"text": "=", "row": 4, "col": 3, "is_number": False},
         ]
 
         # Create buttons
-        for row, row_buttons in enumerate(buttons):
-            col = 0
-            for button_text in row_buttons:
-                if row == 4 and button_text == "0":
-                    # Zero button takes 2 columns
-                    self.create_button(button_text, keypad_frame, row, col, colspan=2, is_zero=True)
-                    col += 2
-                elif row == 4 and button_text == "=":
-                    # Equals button
-                    self.create_button(button_text, keypad_frame, row, 3, colspan=1)
-                elif row == 4 and button_text == ".":
-                    # Decimal point
-                    self.create_button(button_text, keypad_frame, row, 2, colspan=1)
-                else:
-                    self.create_button(button_text, keypad_frame, row, col, colspan=1)
-                    col += 1
+        for btn_config in buttons:
+            self.create_button(
+                keypad_frame,
+                text=btn_config["text"],
+                row=btn_config["row"],
+                col=btn_config["col"],
+                col_span=btn_config.get("col_span", 1),
+                is_number=btn_config["is_number"],
+                is_zero=btn_config.get("is_zero", False)
+            )
 
-    def press(self, key):
-        current_text = self.display_var.get()
+    def button_press(self, button_text):
+        current_display = self.display_var.get()
 
-        # Number input
-        if key in "0123456789":
-            if self.new_number or current_text == "0":
-                self.display_var.set(key)
+        # Handle numbers
+        if button_text in "0123456789":
+            if self.should_reset_display or current_display == "0":
+                self.current_number = button_text
+                self.should_reset_display = False
             else:
-                self.display_var.set(current_text + key)
-            self.new_number = False
+                self.current_number += button_text
+            self.display_var.set(self.current_number)
             return
 
-        # Decimal point
-        if key == ".":
-            if "." not in current_text:
-                self.display_var.set(current_text + ".")
-                self.new_number = False
+        # Handle decimal point
+        if button_text == ".":
+            if "." not in self.current_number:
+                self.current_number += "."
+                self.display_var.set(self.current_number)
             return
 
-        # Backspace
-        if key == "⌫":
-            if len(current_text) > 1 and current_text != "0":
-                self.display_var.set(current_text[:-1])
-            else:
-                self.display_var.set("0")
-                self.new_number = True
-            return
-
-        try:
-            value = float(current_text)
-        except ValueError:
-            value = 0
-
-        # Handle operations
-        if key == "AC":
+        # Handle clear
+        if button_text == "AC":
+            self.current_number = "0"
+            self.stored_number = 0
+            self.current_operator = ""
+            self.should_reset_display = False
+            self.has_decimal = False
             self.display_var.set("0")
-            self.expression_var.set("")
-            self.result = 0
-            self.operator = ""
-            self.new_number = True
+            return
 
-        elif key == "%":
-            self.display_var.set(self.format_number(value / 100))
-
-        elif key == "=":
-            if self.operator:
-                self.calculate(value)
-                self.display_var.set(self.format_number(self.result))
-                self.expression_var.set("")
-                self.operator = ""
-                self.new_number = True
-
-        else:  # Operators: ÷, ×, -, +
-            if self.operator:
-                self.calculate(value)
+        # Handle backspace (⌫)
+        if button_text == "⌫":
+            if len(self.current_number) > 1:
+                self.current_number = self.current_number[:-1]
+                # If we removed a decimal point
+                if self.current_number.endswith("."):
+                    self.current_number = self.current_number[:-1]
+                    self.has_decimal = False
             else:
-                self.result = value
+                self.current_number = "0"
+            self.display_var.set(self.current_number)
+            return
 
-            self.operator = key
-            self.expression_var.set(f"{self.format_number(self.result)} {key}")
-            self.new_number = True
+        # Handle percentage
+        if button_text == "%":
+            try:
+                value = float(current_display) / 100
+                self.current_number = self.format_number(value)
+                self.display_var.set(self.current_number)
+            except:
+                self.display_var.set("Error")
+            return
 
-    def calculate(self, n):
-        if self.operator == "+":
-            self.result += n
-        elif self.operator == "-":
-            self.result -= n
-        elif self.operator == "×":
-            self.result *= n
-        elif self.operator == "÷":
-            self.result = 0 if n == 0 else self.result / n
+        # Handle operators
+        if button_text in ["÷", "×", "-", "+"]:
+            if self.current_operator and not self.should_reset_display:
+                self.calculate_result()
+
+            self.stored_number = float(self.current_number)
+            self.current_operator = button_text
+            self.should_reset_display = True
+            return
+
+        # Handle equals
+        if button_text == "=":
+            if self.current_operator:
+                self.calculate_result()
+                self.current_operator = ""
+            self.should_reset_display = True
+            return
+
+    def calculate_result(self):
+        try:
+            current_value = float(self.current_number)
+
+            if self.current_operator == "÷":
+                if current_value == 0:
+                    result = "Error"
+                else:
+                    result = self.stored_number / current_value
+            elif self.current_operator == "×":
+                result = self.stored_number * current_value
+            elif self.current_operator == "-":
+                result = self.stored_number - current_value
+            elif self.current_operator == "+":
+                result = self.stored_number + current_value
+            else:
+                result = current_value
+
+            if isinstance(result, float) and (math.isnan(result) or math.isinf(result)):
+                self.display_var.set("Error")
+                self.current_number = "0"
+            else:
+                self.current_number = self.format_number(result)
+                self.display_var.set(self.current_number)
+                self.stored_number = result
+
+        except Exception as e:
+            self.display_var.set("Error")
+            self.current_number = "0"
 
     def format_number(self, num):
-        if not isinstance(num, (int, float)):
-            return "Error"
+        # Check if it's an integer
+        if isinstance(num, float) and num.is_integer():
+            num = int(num)
 
-        # Check for NaN or infinity
-        if num != num or abs(num) == float('inf'):
-            return "Error"
+        # Convert to string
+        str_num = str(num)
 
-        # If it's an integer, don't show decimal
-        if num == int(num):
-            return str(int(num))
+        # Remove trailing zeros for floats
+        if "." in str_num:
+            str_num = str_num.rstrip("0").rstrip(".")
 
-        # Format with up to 10 decimal places, then strip trailing zeros
-        formatted = f"{num:.10f}"
-        formatted = formatted.rstrip('0').rstrip('.') if '.' in formatted else formatted
+        # Handle very large or small numbers
+        if len(str_num) > 12:
+            try:
+                return f"{float(num):.6e}"
+            except:
+                return str_num[:12]
 
-        return formatted
+        return str_num if str_num != "" else "0"
 
     def setup_key_bindings(self):
         # Number keys
         for num in "0123456789":
-            self.root.bind(num, lambda e, n=num: self.press(n))
+            self.root.bind(num, lambda e, n=num: self.button_press(n))
 
         # Operator keys
-        self.root.bind("+", lambda e: self.press("+"))
-        self.root.bind("-", lambda e: self.press("-"))
-        self.root.bind("*", lambda e: self.press("×"))
-        self.root.bind("/", lambda e: self.press("÷"))
+        self.root.bind("+", lambda e: self.button_press("+"))
+        self.root.bind("-", lambda e: self.button_press("-"))
+        self.root.bind("*", lambda e: self.button_press("×"))
+        self.root.bind("/", lambda e: self.button_press("÷"))
 
         # Special keys
-        self.root.bind(".", lambda e: self.press("."))
-        self.root.bind("=", lambda e: self.press("="))
-        self.root.bind("<Return>", lambda e: self.press("="))
-        self.root.bind("<Escape>", lambda e: self.press("AC"))
-        self.root.bind("<BackSpace>", lambda e: self.press("⌫"))
-        self.root.bind("%", lambda e: self.press("%"))
+        self.root.bind(".", lambda e: self.button_press("."))
+        self.root.bind("=", lambda e: self.button_press("="))
+        self.root.bind("<Return>", lambda e: self.button_press("="))
+        self.root.bind("<Escape>", lambda e: self.button_press("AC"))
+        self.root.bind("<BackSpace>", lambda e: self.button_press("⌫"))
 
-        # Also bind lowercase x for multiplication
-        self.root.bind("x", lambda e: self.press("×"))
-        self.root.bind("X", lambda e: self.press("×"))
-
-# RoundedCanvas subclass to support rounded rectangles
-class RoundedCanvas(tk.Canvas):
-    def create_rounded_rect(self, x1, y1, x2, y2, radius=25, **kwargs):
-        points = [
-            x1+radius, y1,
-            x2-radius, y1,
-            x2, y1,
-            x2, y1+radius,
-            x2, y2-radius,
-            x2, y2,
-            x2-radius, y2,
-            x1+radius, y2,
-            x1, y2,
-            x1, y2-radius,
-            x1, y1+radius,
-            x1, y1
-        ]
-        return self.create_polygon(points, **kwargs, smooth=True)
+        # Percentage key
+        self.root.bind("%", lambda e: self.button_press("%"))
 
 if __name__ == "__main__":
     Calculator()
