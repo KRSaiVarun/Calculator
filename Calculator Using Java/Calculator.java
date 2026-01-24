@@ -77,8 +77,9 @@ public class Calculator extends JFrame {
         g.weighty = 1;
         g.insets = new Insets(8, 8, 8, 8);
 
+        // Changed "+/-" to "⌫" (backspace)
         String[][] keys = {
-                {"AC", "+/-", "%", "÷"},
+                {"AC", "⌫", "%", "÷"},
                 {"7", "8", "9", "×"},
                 {"4", "5", "6", "-"},
                 {"1", "2", "3", "+"},
@@ -146,7 +147,7 @@ public class Calculator extends JFrame {
         return btn;
     }
 
-    /* ---------------- LOGIC (UNCHANGED) ---------------- */
+    /* ---------------- LOGIC (UPDATED WITH BACKSPACE) ---------------- */
 
     private void press(String key) {
         if (key.matches("[0-9]")) {
@@ -162,6 +163,18 @@ public class Calculator extends JFrame {
             return;
         }
 
+        // Handle backspace key
+        if (key.equals("⌫")) {
+            String currentText = display.getText();
+            if (currentText.length() > 1 && !currentText.equals("0")) {
+                display.setText(currentText.substring(0, currentText.length() - 1));
+            } else {
+                display.setText("0");
+                newNumber = true;
+            }
+            return;
+        }
+
         double value = Double.parseDouble(display.getText());
 
         switch (key) {
@@ -172,7 +185,6 @@ public class Calculator extends JFrame {
                 operator = "";
                 newNumber = true;
             }
-            case "+/-" -> display.setText(format(-value));
             case "%" -> display.setText(format(value / 100));
             case "=" -> {
                 calculate(value);
@@ -232,6 +244,14 @@ public class Calculator extends JFrame {
         am.put("ESC", new AbstractAction() {
             public void actionPerformed(ActionEvent e) {
                 press("AC");
+            }
+        });
+
+        // Add backspace key binding
+        im.put(KeyStroke.getKeyStroke(KeyEvent.VK_BACK_SPACE, 0), "BACKSPACE");
+        am.put("BACKSPACE", new AbstractAction() {
+            public void actionPerformed(ActionEvent e) {
+                press("⌫");
             }
         });
     }
