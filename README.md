@@ -44,23 +44,6 @@ The project focuses on desktop application development, event-driven programming
 | AWT | Event handling |
 | Threading | Concurrent backend processing |
 
-📂 Repository Structure
-Calculator/
-│
-├── Calculator Using Java/
-│   └── Calculator.java
-│
-├── Calculator using Python/
-│   └── Calculator.py
-│
-├── Calculator using both Java and Python/
-│   └── Java/
-│       ├── CalculatorEnhanced.java
-│       └── CalculatorBackend.py
-│
-├── output.png
-└── README.md
-
 ## 🧩 Project Versions Explained
 
 ### ☕ Calculator Using Java
