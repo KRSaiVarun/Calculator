@@ -92,7 +92,7 @@ class Calculator:
         btn_frame.grid(row=row, column=col, columnspan=colspan, padx=4, pady=4, sticky="nsew")
         btn_frame.grid_propagate(False)
 
-        canvas = tk.Canvas(
+        canvas = RoundedCanvas(
             btn_frame,
             width=80*width + (8*(width-1)),
             height=80,
@@ -298,25 +298,24 @@ class Calculator:
         self.root.bind("x", lambda e: self.press("×"))
         self.root.bind("X", lambda e: self.press("×"))
 
-# Monkey patch Canvas to support rounded rectangles
-def create_rounded_rect(self, x1, y1, x2, y2, radius=25, **kwargs):
-    points = [
-        x1+radius, y1,
-        x2-radius, y1,
-        x2, y1,
-        x2, y1+radius,
-        x2, y2-radius,
-        x2, y2,
-        x2-radius, y2,
-        x1+radius, y2,
-        x1, y2,
-        x1, y2-radius,
-        x1, y1+radius,
-        x1, y1
-    ]
-    return self.create_polygon(points, **kwargs, smooth=True)
-
-tk.Canvas.create_rounded_rect = create_rounded_rect
+# RoundedCanvas subclass to support rounded rectangles
+class RoundedCanvas(tk.Canvas):
+    def create_rounded_rect(self, x1, y1, x2, y2, radius=25, **kwargs):
+        points = [
+            x1+radius, y1,
+            x2-radius, y1,
+            x2, y1,
+            x2, y1+radius,
+            x2, y2-radius,
+            x2, y2,
+            x2-radius, y2,
+            x1+radius, y2,
+            x1, y2,
+            x1, y2-radius,
+            x1, y1+radius,
+            x1, y1
+        ]
+        return self.create_polygon(points, **kwargs, smooth=True)
 
 if __name__ == "__main__":
     Calculator()
