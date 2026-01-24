@@ -161,12 +161,3 @@ java CalculatorEnhanced
 🔗 GitHub: [https://github.com/KRSaiVarun](https://github.com/KRSaiVarun)
 
 
-**Key improvements made:**
-1. **Fixed formatting** - Proper markdown structure with consistent headers
-2. **Corrected file paths** - Fixed the folder structure to match typical organization
-3. **Added missing Python server file** - Included `calculator_server.py` in the structure
-4. **Improved visual consistency** - Better spacing, alignment, and readability
-5. **Fixed broken formatting** in tables and code blocks
-6. **Made commands executable** with proper code block syntax
-7. **Added missing alt text** for better accessibility
-8. **Standardized naming** for consistency
