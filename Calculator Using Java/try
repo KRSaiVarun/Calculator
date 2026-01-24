@@ -1,0 +1,212 @@
+import java.awt.*;
+import java.awt.event.*;
+import javax.swing.*;
+
+public class Calculator extends JFrame {
+
+    private JTextField display, expression;
+    private JPanel keypad;
+    private boolean newNumber = true;
+    private double result = 0;
+    private String operator = "";
+
+    private final Color BLACK = new Color(0, 0, 0);
+    private final Color DARK = new Color(44, 44, 46);
+    private final Color LIGHT = new Color(165, 165, 165);
+    private final Color ORANGE = new Color(255, 159, 10);
+
+    private final Font DISPLAY_FONT = new Font("SansSerif", Font.BOLD, 56);
+    private final Font EXPR_FONT = new Font("SansSerif", Font.PLAIN, 20);
+    private final Font BUTTON_FONT = new Font("SansSerif", Font.BOLD, 22);
+
+    public Calculator() {
+        setTitle("Calculator");
+        setSize(420, 680);
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        getContentPane().setBackground(BLACK);
+        setLayout(new BorderLayout());
+
+        buildDisplay();
+        buildKeypad();
+        addKeyBindings();
+
+        setVisible(true);
+    }
+
+    private void buildDisplay() {
+        JPanel top = new JPanel(new BorderLayout());
+        top.setBackground(BLACK);
+        top.setBorder(BorderFactory.createEmptyBorder(40, 20, 20, 20));
+
+        expression = new JTextField();
+        expression.setEditable(false);
+        expression.setBackground(BLACK);
+        expression.setForeground(Color.GRAY);
+        expression.setFont(EXPR_FONT);
+        expression.setHorizontalAlignment(JTextField.RIGHT);
+        expression.setBorder(null);
+
+        display = new JTextField("0");
+        display.setEditable(false);
+        display.setBackground(BLACK);
+        display.setForeground(Color.WHITE);
+        display.setFont(DISPLAY_FONT);
+        display.setHorizontalAlignment(JTextField.RIGHT);
+        display.setBorder(null);
+
+        top.add(expression, BorderLayout.NORTH);
+        top.add(display, BorderLayout.CENTER);
+        add(top, BorderLayout.NORTH);
+    }
+
+    private void buildKeypad() {
+        keypad = new JPanel(new GridBagLayout());
+        keypad.setBackground(BLACK);
+        keypad.setBorder(BorderFactory.createEmptyBorder(10, 10, 20, 10));
+
+        GridBagConstraints g = new GridBagConstraints();
+        g.fill = GridBagConstraints.BOTH;
+        g.weightx = 1;
+        g.weighty = 1;
+        g.insets = new Insets(8, 8, 8, 8);
+
+        String[][] keys = {
+                {"AC", "+/-", "%", "÷"},
+                {"7", "8", "9", "×"},
+                {"4", "5", "6", "-"},
+                {"1", "2", "3", "+"},
+                {"0", "0", ".", "="}
+        };
+
+        for (int r = 0; r < keys.length; r++) {
+            for (int c = 0; c < keys[r].length; c++) {
+
+                if (r == 4 && c == 1) continue;
+
+                g.gridx = c;
+                g.gridy = r;
+                g.gridwidth = (r == 4 && c == 0) ? 2 : 1;
+
+                keypad.add(createButton(keys[r][c]), g);
+            }
+        }
+
+        add(keypad, BorderLayout.CENTER);
+    }
+
+    private JButton createButton(String text) {
+        Color baseColor =
+                text.matches("[0-9.]") ? DARK :
+                "÷×-+=".contains(text) ? ORANGE : LIGHT;
+
+        JButton btn = new JButton(text);
+        btn.setFont(BUTTON_FONT);
+        btn.setFocusPainted(false);
+        btn.setBorderPainted(false);
+        btn.setContentAreaFilled(false);
+        btn.setOpaque(true);
+        btn.setBackground(baseColor);
+        btn.setForeground(baseColor == LIGHT ? Color.BLACK : Color.WHITE);
+
+        btn.addActionListener(e -> press(text));
+        return btn;
+    }
+
+    private void press(String key) {
+
+        if (key.matches("[0-9]")) {
+            display.setText(newNumber ? key : display.getText() + key);
+            newNumber = false;
+            return;
+        }
+
+        if (key.equals(".")) {
+            if (!display.getText().contains("."))
+                display.setText(display.getText() + ".");
+            return;
+        }
+
+        double value = Double.parseDouble(display.getText());
+
+        switch (key) {
+
+            case "AC":
+                display.setText("0");
+                expression.setText("");
+                result = 0;
+                operator = "";
+                newNumber = true;
+                break;
+
+            case "+/-":
+                display.setText(format(-value));
+                break;
+
+            case "%":
+                display.setText(format(value / 100));
+                break;
+
+            case "=":
+                calculate(value);
+                display.setText(format(result));
+                expression.setText("");
+                operator = "";
+                newNumber = true;
+                break;
+
+            default:
+                if (!operator.isEmpty())
+                    calculate(value);
+                else
+                    result = value;
+
+                operator = key;
+                expression.setText(format(result) + " " + key);
+                newNumber = true;
+        }
+    }
+
+    private void calculate(double n) {
+        switch (operator) {
+            case "+":
+                result += n;
+                break;
+            case "-":
+                result -= n;
+                break;
+            case "×":
+                result *= n;
+                break;
+            case "÷":
+                result = n == 0 ? 0 : result / n;
+                break;
+        }
+    }
+
+    private String format(double v) {
+        if (Double.isNaN(v) || Double.isInfinite(v)) return "Error";
+        if (v == (long) v) return String.valueOf((long) v);
+        String s = String.format("%.10f", v);
+        return s.replaceAll("0*$", "").replaceAll("\\.$", "");
+    }
+
+    private void addKeyBindings() {
+        InputMap im = getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
+        ActionMap am = getRootPane().getActionMap();
+
+        String map = "0123456789.+-*/=";
+        for (char c : map.toCharArray()) {
+            im.put(KeyStroke.getKeyStroke(c), String.valueOf(c));
+            am.put(String.valueOf(c), new AbstractAction() {
+                public void actionPerformed(ActionEvent e) {
+                    press(c == '*' ? "×" : c == '/' ? "÷" : String.valueOf(c));
+                }
+            });
+        }
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new Calculator());
+    }
+}
