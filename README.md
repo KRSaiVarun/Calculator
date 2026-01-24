@@ -58,8 +58,6 @@ Calculator/
 │   ├── Java/
 │   │   ├── CalculatorEnhanced.java
 │   │   └── CalculatorBackend.py
-│   └── Python/
-│       └── calculator_server.py
 │
 ├── output.png
 └── README.md
