@@ -137,10 +137,24 @@ If Python is not installed or backend fails:
 
 ---
 
-## 👤 Author
+## 👥 Project Team
 
-**KR Sai Varun**
-GitHub: [https://github.com/KRSaiVarun](https://github.com/KRSaiVarun)
+This project was developed as a **group project** by the following team members:
+
+### 👤 Team Lead
+
+* **KR Sai Varun**
+  GitHub: [https://github.com/KRSaiVarun](https://github.com/KRSaiVarun)
+
+### 👤 Team Member 2
+
+* **<Member Name 2>**
+  GitHub: [https://github.com/](https://github.com/)<github-username-2>
+
+### 👤 Team Member 3
+
+* **<Member Name 3>**
+  GitHub: [https://github.com/](https://github.com/)<github-username-3>
 
 ---
 
