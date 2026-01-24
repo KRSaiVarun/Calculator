@@ -1,4 +1,3 @@
-```
 # 🧮 Calculator Application Suite
 
 <p align="center">
@@ -47,7 +46,6 @@ The project focuses on desktop application development, event-driven programming
 
 ## 📂 Repository Structure
 
-```
 Calculator/
 │
 ├── Calculator Using Java/
