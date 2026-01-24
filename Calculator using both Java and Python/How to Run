@@ -1,0 +1,3 @@
+python CalculatorBackend.py   # starts backend on :5050
+javac -encoding UTF-8 CalculatorEnhanced.java
+java CalculatorEnhanced       # launches Java UI that talks to the Python backend
