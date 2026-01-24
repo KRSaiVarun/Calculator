@@ -44,8 +44,8 @@ The project focuses on desktop application development, event-driven programming
 | AWT | Event handling |
 | Threading | Concurrent backend processing |
 
-## 📂 Repository Structure
-
+** 📂 Repository Structure **
+`
 Calculator/
 │
 ├── Calculator Using Java/
@@ -61,7 +61,7 @@ Calculator/
 │
 ├── output.png
 └── README.md
-
+`
 
 ## 🧩 Project Versions Explained
 
