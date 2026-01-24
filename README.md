@@ -1,161 +1,195 @@
-# 🧮 Calculator (Java Swing + Python Backend)
+```
+# 🧮 Calculator Application Suite
 
-A modern **Apple‑style Calculator** built using **Java Swing** for the graphical interface and an optional **Python socket‑based backend** for calculation logic. The project demonstrates clean UI design, client‑server communication, and graceful fallback to local logic when the backend is unavailable.
+<p align="center">
+  <img src="output.png" width="300" alt="Calculator Output"/>
+  <br>
+  <b>A modern desktop calculator demonstrating standalone and integrated implementations using Java Swing, Python, and socket programming.</b>
+</p>
 
----
+## 📌 Project Overview
 
-## ✨ Features
+This project is a multi-version calculator application developed as part of an academic final-year project. It demonstrates:
 
-* 🍎 Apple‑inspired calculator UI
-* 🎨 Rounded buttons with press animations
-* ⌨️ Full keyboard support
-* ➕ Basic arithmetic operations (+, −, ×, ÷)
-* 🔢 Percentage, decimal, backspace, and clear (AC)
-* 🔄 Optional Python backend (socket communication)
-* 🧠 Automatic fallback to local Java logic if backend fails
+- Standalone Java Swing Calculator
+- Standalone Python Calculator  
+- Java + Python integrated calculator using socket-based communication
 
----
+The project focuses on desktop application development, event-driven programming, and inter-process communication between different programming languages.
+
+## ✨ Key Features
+
+✔ Modern dark-themed UI  
+✔ Rounded calculator buttons  
+✔ Real-time expression display  
+✔ Basic arithmetic operations  
+✔ Percentage calculation  
+✔ Clear (AC) and backspace support  
+✔ Java–Python communication via sockets  
+✔ Modular and scalable design
+
+## 📸 Application Output
+
+<p align="center">
+  <img src="output.png" width="280" alt="Calculator Interface"/>
+</p>
 
 ## 🛠️ Technologies Used
 
-### Frontend (GUI)
+| Technology | Purpose |
+|------------|---------|
+| Java | Desktop UI & frontend logic |
+| Java Swing | GUI components |
+| Python | Backend calculation logic |
+| Socket Programming | Java–Python communication |
+| AWT | Event handling |
+| Threading | Concurrent backend processing |
 
-* **Java Swing** (`JFrame`, `JButton`, `JTextField`)
-* **AWT Graphics** (custom rounded buttons & app icon)
-
-### Backend (Optional)
-
-* **Python 3**
-* `socketserver` (TCP server)
-* Threaded request handling
-
----
-
-## 🧩 Project Architecture
-
-```
-User Input (Button / Keyboard)
-        ↓
-Java Swing UI (CalculatorEnhanced)
-        ↓
-Socket Message →  PRESS:<key>
-        ↓
-Python Backend (CalculatorState)
-        ↓
-Updated Display & Expression
-        ↓
-Java UI Updates Screen
-```
-
-If the Python backend is **not available**, the Java application automatically switches to **local calculation logic**.
-
----
-
-## 📂 Project Structure
+## 📂 Repository Structure
 
 ```
 Calculator/
-│── CalculatorEnhanced.java     # Java Swing calculator UI
-│── CalculatorBackend.py        # Python socket backend
-│── README.md                   # Project documentation
-│── output.png                  # Application output screenshot
+│
+├── Calculator Using Java/
+│   └── Calculator.java
+│
+├── Calculator using Python/
+│   └── Calculator.py
+│
+├── Calculator using both Java and Python/
+│   ├── Java/
+│   │   ├── CalculatorEnhanced.java
+│   │   └── CalculatorBackend.py
+│   └── Python/
+│       └── calculator_server.py
+│
+├── output.png
+└── README.md
 ```
 
----
+## 🧩 Project Versions Explained
 
-## ▶️ How to Run
+### ☕ Calculator Using Java
 
-### 1️⃣ Run with Python Backend (Recommended)
+**📁 Path:** `Calculator Using Java/Calculator.java`
 
-**Step 1:** Install Python 3
+**🔹 Description**  
+A standalone desktop calculator application developed using Java Swing, where all arithmetic operations are handled internally within Java.
 
+**🔹 Features**
+- Event-driven programming
+- Java Swing UI (JFrame, JButton, JTextField)
+- Supports:
+  - Addition (+)
+  - Subtraction (−)
+  - Multiplication (×)
+  - Division (÷)
+  - Percentage (%)
+  - Clear (AC)
+
+**▶️ Execution**
 ```bash
-python --version
+javac Calculator.java
+java Calculator
 ```
 
-**Step 2:** Compile and run Java code
+### 🐍 Calculator Using Python
 
+**📁 Path:** `Calculator using Python/Calculator.py`
+
+**🔹 Description**  
+A Python-based calculator that implements arithmetic operations using Python logic. This version is useful for understanding calculation handling in Python.
+
+**🔹 Features**
+- Simple and readable logic
+- Accurate arithmetic evaluation
+- Educational implementation
+
+**▶️ Execution**
+```bash
+python Calculator.py
+```
+
+### 🔗 Calculator Using Both Java and Python (Integrated Version)
+
+**📁 Path:** `Calculator using both Java and Python/`
+
+**🔹 Description**  
+This version demonstrates Java–Python integration, where:
+- Java handles the graphical user interface
+- Python acts as the calculation backend
+- Communication is done using socket programming
+
+## 🧠 System Architecture
+
+```
++------------------+        Socket        +----------------------+
+|   Java Swing UI  |  <----------------> |   Python Calculator  |
+| (Frontend)       |                     |   (Backend Logic)    |
++------------------+                     +----------------------+
+```
+
+### 🔄 Working Flow
+1. User enters input through Java UI
+2. Java sends expression to Python server
+3. Python evaluates the expression
+4. Result is returned to Java
+5. Java updates the display
+
+### 📌 Advantages of Integration
+- Clear separation of UI and logic
+- Multi-language system design
+- Demonstrates real-world IPC concepts
+- Easy backend scalability
+
+## 📘 UML Diagrams (IEEE Summary)
+
+**🔹 Class Diagram**
+- `CalculatorEnhanced` – UI handling & backend communication
+- `CalculatorState` – Maintains calculation state  
+- `PythonCalculatorServer` – Evaluates expressions
+
+**🔹 Sequence Diagram**
+```
+User → Java UI → Python Backend → Java UI → User
+```
+*(UML diagrams are included in the project report.)*
+
+## 🎯 Learning Outcomes
+
+✔ Java Swing UI development  
+✔ Python backend logic  
+✔ Socket programming  
+✔ Multi-language integration  
+✔ Software architecture design  
+✔ UML modeling (Class & Sequence)
+
+## ▶️ How to Run Integrated Version
+
+### 1️⃣ Start Python Server
+```bash
+python calculator_server.py
+```
+
+### 2️⃣ Run Java Application
 ```bash
 javac CalculatorEnhanced.java
 java CalculatorEnhanced
 ```
 
-➡ The Java app will automatically:
+## 👨‍💻 Author
 
-* Detect Python
-* Start the backend server
-* Connect via socket (`127.0.0.1:5050`)
+**KR Sai Varun**  
+🎓 MCA Student  
+🔗 GitHub: [https://github.com/KRSaiVarun](https://github.com/KRSaiVarun)
+```
 
----
-
-### 2️⃣ Run without Python Backend
-
-If Python is not installed or backend fails:
-
-* The calculator still works
-* Java switches to **local logic mode** automatically
-
----
-
-## ⌨️ Keyboard Shortcuts
-
-| Key          | Action         |
-| ------------ | -------------- |
-| 0–9          | Numbers        |
-| + − * /      | Operators      |
-| Enter        | Equals (=)     |
-| Backspace    | Delete digit   |
-| Esc / Delete | All Clear (AC) |
-| Shift + 5    | Percentage (%) |
-
----
-
-## 🖼️ Output Screenshot
-
-> Apple‑style Calculator UI
-
-![Calculator Output](output.png)
-
----
-
-## 🧠 Learning Outcomes
-
-* Java Swing GUI development
-* Custom button rendering using Graphics2D
-* Socket programming (Java ↔ Python)
-* Client‑server architecture
-* Graceful error handling & fallbacks
-
----
-
-## 🚀 Future Enhancements
-
-* Scientific calculator functions
-* History panel
-* Dark/Light theme toggle
-* Packaging as executable (.exe / .jar)
-
----
-
-## 👥 Project Team
-
-This project was developed as a **group project** by the following team members:
-
-### 👤 Team Lead
-
-* **KR Sai Varun**
-  GitHub: [https://github.com/KRSaiVarun](https://github.com/KRSaiVarun)
-
-### 👤 Team Member 2
-
-* **<Member Name 2>**
-  GitHub: [https://github.com/](https://github.com/)<github-username-2>
-
-### 👤 Team Member 3
-
-* **<Member Name 3>**
-  GitHub: [https://github.com/](https://github.com/)<github-username-3>
-
----
-
-⭐ If you like this project, consider giving it a star!
+**Key improvements made:**
+1. **Fixed formatting** - Proper markdown structure with consistent headers
+2. **Corrected file paths** - Fixed the folder structure to match typical organization
+3. **Added missing Python server file** - Included `calculator_server.py` in the structure
+4. **Improved visual consistency** - Better spacing, alignment, and readability
+5. **Fixed broken formatting** in tables and code blocks
+6. **Made commands executable** with proper code block syntax
+7. **Added missing alt text** for better accessibility
+8. **Standardized naming** for consistency
