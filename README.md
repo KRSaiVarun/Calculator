@@ -63,7 +63,7 @@ Calculator/
 │
 ├── output.png
 └── README.md
-```
+
 
 ## 🧩 Project Versions Explained
 
@@ -180,7 +180,7 @@ java CalculatorEnhanced
 **KR Sai Varun**  
 🎓 MCA Student  
 🔗 GitHub: [https://github.com/KRSaiVarun](https://github.com/KRSaiVarun)
-```
+
 
 **Key improvements made:**
 1. **Fixed formatting** - Proper markdown structure with consistent headers
